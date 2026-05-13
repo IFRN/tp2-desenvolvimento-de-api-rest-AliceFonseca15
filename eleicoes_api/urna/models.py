@@ -1,6 +1,6 @@
 from django.db import models
 from django.db.models import PROTECT,CASCADE
-
+from django.core.exceptions import ValidationError
 
 class Eleitor(models.Model):
     nome = models.CharField(max_length=150)
@@ -16,7 +16,6 @@ class Eleitor(models.Model):
 
     def __str__(self):
         return f'{self.nome}'
-
 class Eleicao(models.Model):
     TIPO_CHOICES = [
         ('ESTUDANTIL','Estudantil'),
@@ -47,6 +46,14 @@ class Eleicao(models.Model):
     class Meta:
         verbose_name = 'Eleicao'
         verbose_name_plural = 'Eleicoes'
+
+    def clean(self):
+        erros = {}
+        if self.data_fim <= self.data_inicio:
+            erros[self.data_fim] = 'data_fim não pode ser maior que data_inicio'
+        
+        if erros:
+            raise ValidationError(erros)
 
     def __str__(self):
         return f'{self.titulo}'
@@ -92,7 +99,6 @@ class RegistroVotacao(models.Model):
 
     def __str__(self):
         return f'{self.eleitor.nome} - {self.eleicao.titulo}'
-
 class Voto(models.Model):
     candidato = models.ForeignKey(Candidato, on_delete=PROTECT,related_name='votos', null=True, blank=True)
     em_branco = models.BooleanField(default=False)
@@ -102,6 +108,13 @@ class Voto(models.Model):
     class Meta:
         verbose_name = 'Voto'
         verbose_name_plural = 'Votos'
+
+    def clean(self):
+        erros = {}
+        if self.em_branco == True and self.candidato != None:
+            erros['votacao'] = 'em_branco=True E candidato=None) OU(em_branco=False E candidato is not None) são obrigatórios'
+        if erros:
+            raise ValidationError(erros)
 
     def __str__(self):
         return f'{self.Canditado.nome} - {self.data_hora}'
