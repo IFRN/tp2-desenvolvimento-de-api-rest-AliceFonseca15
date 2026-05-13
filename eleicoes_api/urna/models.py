@@ -82,7 +82,6 @@ class AptidaoEleitor(models.Model):
     class Meta:
         verbose_name = 'AptidaoEleitor'
         verbose_name_plural = 'AptidaoEleitores'
-        unique_together = [('eleitor', 'eleicao')]
 
     def __str__(self):
         return f'{self.eleitor.nome} - {self.eleicao.titulo}'
