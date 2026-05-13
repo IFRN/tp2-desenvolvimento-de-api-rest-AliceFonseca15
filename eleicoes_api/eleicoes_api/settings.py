@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    #Configuração de URNA
     'rest_framework', # Django REST Framework
     'drf_yasg',
     'django_filters',
