@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-i@m@&qoe8j^5g0h!6jdbm2tijpid_+gbuuu$9#novzmet&e&-4"
+SECRET_KEY = "django-insecure-%mag@k4)yo5vh3@9ll38f&d8=-^on^_8#0(aa*&_#!*4+jz(oh"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -37,6 +38,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    'rest_framework', # Django REST Framework
+    'drf_yasg',
+    'django_filters',
+    'urna'
 ]
 
 MIDDLEWARE = [
@@ -73,6 +78,15 @@ WSGI_APPLICATION = "eleicoes_api.wsgi.application"
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
+    'postgres': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'eleicoes_db', # Nome do banco de dados
+        'USER': 'postgres', # Usuário do PostgreSQL
+        'PASSWORD': 'postgres', # Senha do usuário
+        'HOST': 'localhost', # Endereço do servidor
+        'PORT': '5432', # Porta padrão do PostgreSQL
+    },
+
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
@@ -115,3 +129,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = "static/"
+
+if "CODESPACE_NAME" in os.environ:
+    codespace_name = os.getenv("CODESPACE_NAME")
+    codespace_domain = os.getenv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{codespace_name}-8000.{codespace_domain}",
+        "https://localhost:8000",
+    ]
